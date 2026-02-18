@@ -1,0 +1,97 @@
+{
+    "task": {
+        "attachments": [
+            {
+                "id": "0cf715d9-cd80-4b59-9cfe-53489cb48d69",
+                "type": "ElasticNetworkInterface",
+                "status": "ATTACHED",
+                "details": [
+                    {
+                        "name": "subnetId",
+                        "value": "subnet-0946429cd81ffe4de"
+                    },
+                    {
+                        "name": "networkInterfaceId",
+                        "value": "eni-058199d4a49b9d43d"
+                    },
+                    {
+                        "name": "macAddress",
+                        "value": "0e:6c:df:51:45:f5"
+                    },
+                    {
+                        "name": "privateDnsName",
+                        "value": "ip-172-31-31-20.ap-northeast-1.compute.internal"
+                    },
+                    {
+                        "name": "privateIPv4Address",
+                        "value": "172.31.31.20"
+                    }
+                ]
+            }
+        ],
+        "attributes": [
+            {
+                "name": "ecs.cpu-architecture",
+                "value": "x86_64"
+            }
+        ],
+        "availabilityZone": "ap-northeast-1d",
+        "clusterArn": "arn:aws:ecs:ap-northeast-1:990984362345:cluster/audiohook-fargate-appclusterD09F8E40-kWpovd6tZwen",
+        "connectivity": "CONNECTED",
+        "connectivityAt": "2026-01-28T05:56:09.587000+00:00",
+        "containers": [
+            {
+                "containerArn": "arn:aws:ecs:ap-northeast-1:990984362345:container/audiohook-fargate-appclusterD09F8E40-kWpovd6tZwen/af574ae5dca14c3883093665924e6785/1fa0e71b-d804-4d70-831e-dfa5ee1022ba",
+                "taskArn": "arn:aws:ecs:ap-northeast-1:990984362345:task/audiohook-fargate-appclusterD09F8E40-kWpovd6tZwen/af574ae5dca14c3883093665924e6785",
+                "name": "web",
+                "image": "990984362345.dkr.ecr.ap-northeast-1.amazonaws.com/cdk-hnb659fds-container-assets-990984362345-ap-northeast-1:ef77706382d7b6be21671410630b39477406503d81db083dcecfffa34ded6960",
+                "imageDigest": "sha256:c89148a78b5b738ede0f4ef49de761965f0435b33dacd55aa60cbc3bf0358911",
+                "runtimeId": "af574ae5dca14c3883093665924e6785-0265927825",
+                "lastStatus": "RUNNING",
+                "networkBindings": [],
+                "networkInterfaces": [
+                    {
+                        "attachmentId": "0cf715d9-cd80-4b59-9cfe-53489cb48d69",
+                        "privateIpv4Address": "172.31.31.20"
+                    }
+                ],
+                "cpu": "0"
+            }
+        ],
+        "cpu": "1024",
+        "createdAt": "2026-01-28T05:56:05.856000+00:00",
+        "desiredStatus": "STOPPED",
+        "enableExecuteCommand": false,
+        "group": "service:audiohook-fargate-serviceService8587F09F-NKgsJ6weQFVw",
+        "lastStatus": "DEACTIVATING",
+        "launchType": "FARGATE",
+        "memory": "2048",
+        "overrides": {
+            "containerOverrides": [
+                {
+                    "name": "web"
+                }
+            ],
+            "inferenceAcceleratorOverrides": []
+        },
+        "platformVersion": "1.4.0",
+        "platformFamily": "Linux",
+        "pullStartedAt": "2026-01-28T05:56:17.038000+00:00",
+        "pullStoppedAt": "2026-01-28T05:56:22.537000+00:00",
+        "startedAt": "2026-01-28T05:56:44.785000+00:00",
+        "startedBy": "ecs-svc/6402815886330234128",
+        "stopCode": "UserInitiated",
+        "stoppedReason": "reload secret",
+        "stoppingAt": "2026-01-28T06:39:09.039000+00:00",
+        "tags": [],
+        "taskArn": "arn:aws:ecs:ap-northeast-1:990984362345:task/audiohook-fargate-appclusterD09F8E40-kWpovd6tZwen/af574ae5dca14c3883093665924e6785",
+        "taskDefinitionArn": "arn:aws:ecs:ap-northeast-1:990984362345:task-definition/audiohookfargateserviceTaskDefA7BD719B:11",
+        "version": 6,
+        "ephemeralStorage": {
+            "sizeInGiB": 20
+        },
+        "fargateEphemeralStorage": {
+            "sizeInGiB": 20
+        }
+    }
+}

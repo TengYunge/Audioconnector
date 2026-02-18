@@ -66,6 +66,7 @@ import {
     UpdateHandler,
 } from './serversession';
 
+import { JsonObject } from '../protocol/core'; // ★追加
 
 type StateToBooleanMap = {
     readonly [state in ServerSessionState]: boolean
@@ -254,7 +255,7 @@ class ServerSessionImpl extends EventEmitter implements ServerSession {
         }
     }
 
-    disconnect(reason: DisconnectReason | Error, info?: string): void {
+    disconnect(reason: DisconnectReason | Error, info?: string, outputVariables?: JsonObject): void {
         if (sendDisconnectInState[this.state]) {
             if (reason instanceof Error) {
                 this.signalError(reason);
@@ -264,7 +265,7 @@ class ServerSessionImpl extends EventEmitter implements ServerSession {
                 if (reason === 'unauthorized') {
                     this.setState('UNAUTHORIZED');
                 }
-                this.buildAndSendMessage('disconnect', { reason, info });
+                this.buildAndSendMessage('disconnect', { reason, info, outputVariables });
             }
         }
     }

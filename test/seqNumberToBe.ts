@@ -1,5 +1,5 @@
-import {expect} from '@jest/globals';
-import type {MatcherFunction} from 'expect';
+import { expect } from '@jest/globals';
+import type { MatcherFunction } from 'expect';
 
 const seqNumberToBe: MatcherFunction<[name: unknown, expected: unknown]> =
     function (actual, name, expected) {

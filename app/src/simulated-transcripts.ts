@@ -4,7 +4,6 @@ import {
     MediaSelector,
     MediaChannel,
     MediaDataFrame,
-    VoiceActivityDetector,
     CloseHandler,
     EventEntityTranscript,
     EventEntityDataTranscript,
@@ -12,70 +11,104 @@ import {
     LanguageCode,
     ResumedParameters,
     StreamDuration,
-    isValidLanguageCode
+    isValidLanguageCode,
+    SupportedLanguages
 } from '../audiohook';
 import ByteBuffer from 'bytebuffer';
-import { VoiceEvent } from '../audiohook/src/utils/voice-activity-detection/voice-event';
-import { makeTranscript } from '../audiohook/src/utils/make-transcript';
+import { VoiceEvent } from './sim-transcribe/voice-activity-detection/voice-event';
+import { makeTranscript } from './sim-transcribe/make-transcript';
+import { VoiceActivityDetector } from './sim-transcribe/voice-activity-detection/voice-activity-detection';
+
+export const VTSupportedLanguages = [
+    'en-US',
+    'en-AU',
+    'en-GB',
+    'en-IN',
+    'en-ZA',
+    'fr-CA',
+    'fr-FR',
+    'pt-BR',
+    'zh-CN',
+    'cmn-CN',
+    'bg-BG',
+    'el-GR',
+    'ja-JP'
+];
+
+export const VTSupportedLanguagesLowercase = VTSupportedLanguages.map((item) => {
+    return item.toLowerCase();
+});
 
 export class SimulatedTranscripts {
 
-    private vad_internal: VoiceActivityDetector;
-    private vad_external: VoiceActivityDetector;
+    private vadLeft: VoiceActivityDetector;
+    private vadRight: VoiceActivityDetector;
+    private vadPositionMs: StreamDuration = StreamDuration.zero;
     private language: LanguageCode;
-    private vadPositionMs = 0;
 
-    private handleChannelData = (buffer: ByteBuffer, vad: VoiceActivityDetector, channel: MediaChannel, entities: EventEntityDataTranscript[]) => {
+    constructor(session: Session) {
+        session.addMediaSelector(this.transcriptMediaSelector);
+    }
+
+    private transcriptMediaSelector: MediaSelector = (session, offered) => {
+        const stereo = offered.filter(media => (media.channels.length === 2));
+        if (stereo.length === 0) {
+            session.disconnect('error', 'No matching media format offered. Voice transcription needs two channels!');
+        }
+        session.addOpenHandler(this.transcriptOpenHandler);
+        session.addUpdateHandler(this.transcriptUpdateHandler);
+        session.addCloseHandler(this.transcriptCloseHandler);
+        return stereo;
+    };
+
+    private handleChannelData = (buffer: ByteBuffer, vad: VoiceActivityDetector, entities: EventEntityDataTranscript[]) => {
         const events: VoiceEvent[] = vad.detectVoiceActivity(buffer);
         events.forEach(event => {
-            const transcript = makeTranscript(channel, event, this.language, this.vadPositionMs);
+            const transcript = makeTranscript(vad.getChannelId, event, this.language, this.vadPositionMs);
             if (transcript) {
                 entities.push(transcript);
             }
         });
     };
     
-    private handleChannelClose = (vad: VoiceActivityDetector, channel: MediaChannel, entities: EventEntityDataTranscript[]) => {
-        const events: VoiceEvent[] = vad.notifyEndOfStream();
-        events.forEach(event => {
-            const transcript = makeTranscript(channel, event, this.language, this.vadPositionMs);
-            if (transcript) {
-                entities.push(transcript);
-            }
-        });
+    private handleChannelClose = (vad: VoiceActivityDetector, entities: EventEntityDataTranscript[]) => {
+        if (vad != null) {
+            const events: VoiceEvent[] = vad.notifyEndOfStream();
+            events.forEach(event => {
+                const transcript = makeTranscript(vad.getChannelId, event, this.language, this.vadPositionMs);
+                if (transcript) {
+                    entities.push(transcript);
+                }
+            });
+        }
     };
     
-    private closeAuio = (session: Session) => {
+    private closeAudio = (session: Session) => {
         const entities: EventEntityDataTranscript[] = [];
         if (session.selectedMedia?.channels.length == 2) {
-            this.handleChannelClose(this.vad_external, 'external', entities);
-            this.handleChannelClose(this.vad_internal, 'internal', entities);
+            this.handleChannelClose(this.vadLeft, entities);
+            this.handleChannelClose(this.vadRight, entities);
         } else if (session.selectedMedia?.channels.length == 1) {
-            if (session.selectedMedia.channels[0] == 'external') {
-                this.handleChannelClose(this.vad_external, 'external', entities);
-            } else {
-                this.handleChannelClose(this.vad_internal, 'internal', entities);
-            }
+            this.handleChannelClose(this.vadLeft, entities);
         } else {
             throw new Error('No Channel present');
         }
         this.sendEvent(session, entities);
-        // vad_internal = new VoiceActivityDetector();
-        // vad_external = new VoiceActivityDetector();
     };
     
     private updateLanguage = (session: Session) => {
         if(!session.language) {
-            session.logger.info('Pausing since language not set');
+            session.logger.info('Pausing since language is not set');
             session.pause();
-        } else if (!isValidLanguageCode(session.language)) {
-            session.logger.info('Pausing since language is not valid');
+        } else if (!isValidLanguageCode(session.language, VTSupportedLanguagesLowercase)) {
+            session.logger.info(`Pausing since language '${session.language}' is not supported: ${VTSupportedLanguages}`);
             session.pause();
         } else {
-            session.logger.info(`Updating language to ${session.language}`);
+            session.logger.info(`Updating language to '${session.language}'`);
             this.language = session.language;
-            this.vad_internal = new VoiceActivityDetector();
-            this.vad_external = new VoiceActivityDetector();        
+            this.vadPositionMs = session.position;
+            this.vadLeft = new VoiceActivityDetector(0);
+            this.vadRight = new VoiceActivityDetector(1);
         }
     };
     
@@ -87,36 +120,33 @@ export class SimulatedTranscripts {
     
             const channelData = new Map();
             frame.getChannelViews().forEach(channel => {
-                channelData.set(channel.channel, channel.data);
+                channelData.set(channel.channelId, channel.data);
             });
     
             const entities: EventEntityDataTranscript[] = [];
-            if (channelData.get('external') != null) {
-                this.handleChannelData(ByteBuffer.wrap(channelData.get('external')), this.vad_external, 'external', entities);
+            if (channelData.get(0) != null) {
+                this.handleChannelData(ByteBuffer.wrap(channelData.get(0)), this.vadLeft, entities);
             }
-            if (channelData.get('internal') != null) {
-                this.handleChannelData(ByteBuffer.wrap(channelData.get('internal')), this.vad_internal, 'internal', entities);
+            if (channelData.get(1) != null) {
+                this.handleChannelData(ByteBuffer.wrap(channelData.get(1)), this.vadRight, entities);
             }
             this.sendEvent(session, entities);
         };
-    
-        this.vadPositionMs = session.position.milliseconds;
+
         this.updateLanguage(session);
         if (session.state != 'PAUSED') {
             session.on('audio',audioHandler);
         }
     
         const pausedHandler = () => {
-            this.closeAuio(session);
+            this.closeAudio(session);
             session.off('audio', audioHandler);
         };
         session.on('paused', pausedHandler);
     
         const resumedHandler = (resumedMessage: ResumedParameters) => {
-            // vadPositionMs = (resumedMessage.start + resumedMessage.discarded) in milliseconds
-            this.vadPositionMs = StreamDuration.fromDuration(resumedMessage.start).withAdded(StreamDuration.fromDuration(resumedMessage.discarded)).milliseconds;
             this.updateLanguage(session);
-            session.on('audio',audioHandler);
+            session.on('audio', audioHandler);
         };
         session.on('resumed', resumedHandler);
     
@@ -127,19 +157,18 @@ export class SimulatedTranscripts {
         };
     };
     
-    private transcriptUpdatenHandler: UpdateHandler = (session) => {
-        this.closeAuio(session);
+    private transcriptUpdateHandler: UpdateHandler = (session) => {
+        this.closeAudio(session);
         if (session.state === 'PAUSED') {
             session.logger.info('Resuming from PAUSED state since language is valid');
             session.resume();
         } else {
-            this.vadPositionMs = session.position.milliseconds;
             this.updateLanguage(session);
         }
     };
     
     private transcriptCloseHandler: CloseHandler = (session) => {
-        this.closeAuio(session);
+        this.closeAudio(session);
     };
     
     private sendEvent = (session: Session, dataEntities: EventEntityDataTranscript[]) => {
@@ -154,22 +183,5 @@ export class SimulatedTranscripts {
             });
             session.sendEvent(entities);
         }
-    };
-    
-    
-    private transcriptMediaSelector: MediaSelector = (session, offered) => {
-        const stereo = offered.filter(media => (media.channels.length === 2));
-        if (stereo.length === 0) {
-            session.disconnect('error', 'No matching media format offered. Voice transcription needs two channels!');
-        }
-        session.addOpenHandler(this.transcriptOpenHandler);
-        session.addUpdateHandler(this.transcriptUpdatenHandler);
-        session.addCloseHandler(this.transcriptCloseHandler);
-        return stereo;
-    };
-    
-    
-    public addTranscriptions = (session: Session) => {
-        session.addMediaSelector(this.transcriptMediaSelector);
     };
 }

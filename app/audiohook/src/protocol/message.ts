@@ -55,6 +55,7 @@ export type DisconnectReason = 'completed' | 'unauthorized' | 'error';
 export type DisconnectParameters = {
     reason: DisconnectReason;
     info?: string;
+    outputVariables?: JsonObject;   // ★追加
 };
 
 export type ErrorCode =

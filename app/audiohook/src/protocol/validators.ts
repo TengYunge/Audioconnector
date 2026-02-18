@@ -266,7 +266,8 @@ export const isDisconnectParameters = makeValidator<DisconnectParameters>(
         reason: isDisconnectReason
     },
     {
-        info: isString
+        info: isString,
+        outputVariables: isJsonObject // ★追加
     }
 );
 

@@ -1,0 +1,77 @@
+{
+    "SecurityGroups": [
+        {
+            "GroupId": "sg-0e6b82bb6af194030",
+            "IpPermissionsEgress": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 8080,
+                    "ToPort": 8080,
+                    "UserIdGroupPairs": [
+                        {
+                            "Description": "Load balancer to target",
+                            "UserId": "990984362345",
+                            "GroupId": "sg-0ad56c8e6892e9086"
+                        }
+                    ],
+                    "IpRanges": [],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ],
+            "Tags": [
+                {
+                    "Key": "aws:cloudformation:stack-id",
+                    "Value": "arn:aws:cloudformation:ap-northeast-1:990984362345:stack/audiohook-fargate/bde1a590-bee7-11f0-8d4e-069bc8381aa7"
+                },
+                {
+                    "Key": "aws:cloudformation:logical-id",
+                    "Value": "serviceLBSecurityGroup7C51B15A"
+                },
+                {
+                    "Key": "aws:cloudformation:stack-name",
+                    "Value": "audiohook-fargate"
+                },
+                {
+                    "Key": "Project",
+                    "Value": "audiohook-fargate"
+                }
+            ],
+            "VpcId": "vpc-0936955490db8b78e",
+            "SecurityGroupArn": "arn:aws:ec2:ap-northeast-1:990984362345:security-group/sg-0e6b82bb6af194030",
+            "OwnerId": "990984362345",
+            "GroupName": "audiohook-fargate-serviceLBSecurityGroup7C51B15A-t0t9NzyOsbuW",
+            "Description": "Automatically created Security Group for ELB audiohookfargateserviceLB21F96278",
+            "IpPermissions": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 80,
+                    "ToPort": 80,
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "Description": "Allow from anyone on port 80",
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                },
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 443,
+                    "ToPort": 443,
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "Description": "Allow from anyone on port 443",
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ]
+        }
+    ]
+}

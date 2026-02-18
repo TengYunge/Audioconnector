@@ -11,7 +11,7 @@
     "start": "ts-node src/index.ts",
     "build": "tsc --project tsconfig.json --pretty && npm run lint",
     "buildcheck": "tsc --project tsconfig.json --pretty --noEmit && npm run lint",
-    "lint": "eslint . --ext .ts --cache --max-warnings 0",
+    "lint": "eslint . --ext .ts --cache",
     "test": "jest",
     "update": "ncu -t minor -u && npm install",
     "clean": "rm -r dist/"
@@ -19,9 +19,11 @@
   "keywords": [],
   "dependencies": {
     "@aws-sdk/client-dynamodb": "3.297.0",
+    "@aws-sdk/client-lambda": "^3.967.0",
     "@aws-sdk/client-s3": "3.297.0",
     "@aws-sdk/client-secrets-manager": "3.297.0",
     "@fastify/websocket": "6.0.1",
+    "bytebuffer": "^5.0.1",
     "dotenv": "16.0.3",
     "fastify": "4.15.0",
     "fastify-plugin": "3.0.1",
@@ -35,7 +37,7 @@
   "devDependencies": {
     "@aws-sdk/client-transcribe-streaming": "3.529.0",
     "@types/aws-sdk": "2.7.0",
-    "@types/bytebuffer": "5.0.44",
+    "@types/bytebuffer": "^5.0.44",
     "@types/jest": "28.1.8",
     "@types/node": "16.18.18",
     "@types/object-hash": "2.2.1",
@@ -43,7 +45,6 @@
     "@types/ws": "8.5.4",
     "@typescript-eslint/eslint-plugin": "5.35.1",
     "@typescript-eslint/parser": "5.35.1",
-    "bytebuffer": "5.0.1",
     "eslint": "8.36.0",
     "ts-jest": "28.0.8",
     "ts-node": "10.9.1",

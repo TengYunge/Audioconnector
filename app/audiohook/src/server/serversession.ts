@@ -18,6 +18,7 @@ import {
     ErrorParameters
 } from '../protocol/message';
 import { MediaDataFrame } from './mediadata';
+import { JsonObject } from '../protocol/core'; // ★追加
 
 export type ServerSessionState =
     | 'PREPARING'
@@ -79,7 +80,7 @@ export interface ServerSession {
 
     resume(): void;
 
-    disconnect(reason: DisconnectReason, info?: string): void;
+    disconnect(reason: DisconnectReason, info?: string, outputVariables?: JsonObject): void;
     disconnect(error: Error): void;
 
     sendEvent(entities: EventEntities): boolean;
