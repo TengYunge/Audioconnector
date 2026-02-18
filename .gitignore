@@ -21,6 +21,7 @@ npm-debug.log*
 .env
 .env.test
 .dynamodb/
+*swp
 
 # Intellij project files
 *.iml
