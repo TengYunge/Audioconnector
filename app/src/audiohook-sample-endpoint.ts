@@ -33,6 +33,7 @@ export const addAudiohookSampleRoute = (fastify: FastifyInstance, path: string):
     sessionId: string;
     organizationId?: string;
     correlationId?: string;
+    inputVariables?: JsonObject;
   }): Promise<JsonObject | null> {
     if (!lambdaClient || !lambdaName) return null;
 
@@ -40,6 +41,7 @@ export const addAudiohookSampleRoute = (fastify: FastifyInstance, path: string):
       sessionId: params.sessionId,
       organizationId: params.organizationId ?? null,
       correlationId: params.correlationId ?? null,
+      inputVariables: params.inputVariables ?? null,
     };
 
     const res = await lambdaClient.send(
@@ -161,15 +163,20 @@ export const addAudiohookSampleRoute = (fastify: FastifyInstance, path: string):
         fastify.log.info({ session: sessionId }, `Session statistics - ${ws.loggableSummary()}`);
       });
 
-      const disconnectAfterMsRaw = Number(process.env['DISCONNECT_AFTER_MS'] ?? '20000');
+      const disconnectAfterMsRaw = Number(process.env['DISCONNECT_AFTER_MS'] ?? '10000');
       const disconnectAfterMs =
         Number.isFinite(disconnectAfterMsRaw) && disconnectAfterMsRaw > 0 ? disconnectAfterMsRaw : 20000;
 
       let disconnectTimer: NodeJS.Timeout | null = null;
       let outputVariables: JsonObject | undefined;
 
-      session.addOpenHandler(() => {
+      session.addOpenHandler((context) => {
         if (disconnectTimer) return;
+
+	const inputVariables = 
+		context.openParams.inputVariables &&
+		typeof context.openParams.inputVariables === 'object' &&
+		!Array.isArray(context.openParams.inputVariables) ? (context.openParams.inputVariables as JsonObject) : {};
 
         logger.info(`Scheduling disconnect in ${disconnectAfterMs}ms (after OPEN)`);
 
@@ -186,6 +193,7 @@ export const addAudiohookSampleRoute = (fastify: FastifyInstance, path: string):
                 sessionId,
                 organizationId,
                 correlationId,
+		inputVariables,
               });
               if (fetched) outputVariables = fetched;
             } catch (e) {

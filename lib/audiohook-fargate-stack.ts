@@ -111,8 +111,8 @@ export class AudiohookFargateStack extends Stack {
         });
 
         const dockerImage = new ecrAssets.DockerImageAsset(this, 'app-image', {
-          directory: path.resolve(process.cwd()), // リポジトリルート
-          file: 'app/Dockerfile',                 // Dockerfileは app/Dockerfile を使う
+            directory: path.resolve(process.cwd()), // リポジトリルート
+            file: 'app/Dockerfile',                 // Dockerfileは app/Dockerfile を使う
         });
 
         const logGroup = new logs.LogGroup(this, 'logs', {
